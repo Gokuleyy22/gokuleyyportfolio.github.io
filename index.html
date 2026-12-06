@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gokul Nath</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Gokul Nath, mobile application developer at Zoho. Android, iOS and Kotlin Multiplatform.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Inter:opsz,wght@14..32,400..600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a personal site that should feel like a product launch
+   IDEA a mobile release: devices, live sync and sport-poster lettering
+   PICTURE two phones running his real-time drawing game; visitors can draw on phone A and watch it stream through Ktor to phone B
+   COLOUR pure white or near-black ground, ink, electric cobalt fields, hot orange for live data
+   TYPE Archivo condensed 800 display + Inter text (optical sizing)
+   LAYOUT laptop: giant name across the top, intro left + live scene right; phone: name, scene, intro
+   MOTION GSAP timeline intro, one scrubbed scroll moment (career), quickTo magnetic buttons, pointer-captured drawing; ease-out only, bounce 0 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0c10);--ink:light-dark(#0c0d12,#f1f2f6);--mute:light-dark(#4c5170,#a6abc4);--line:light-dark(#e4e6ef,#242733);--soft:light-dark(#f3f4f9,#15171f);--paper:light-dark(#ffffff,#1a1c25);--blue:light-dark(#2138ff,#5067ff);--hot:#ff4f1f;--out:cubic-bezier(.16,1,.3,1);--spring:cubic-bezier(.2,0,0,1)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;font-optical-sizing:auto;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+h1,h2,h3{font-family:Archivo,'Arial Narrow',sans-serif;font-stretch:68%;font-weight:800;margin:0;text-transform:uppercase;text-wrap:balance}
+h2{font-size:clamp(44px,7vw,96px);line-height:.95;letter-spacing:-.02em}
+h3{font-size:28px;font-stretch:80%;line-height:1.05;letter-spacing:-.01em}
+p{margin:0;text-wrap:pretty}
+.ic{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.band{padding-block:clamp(56px,8vw,120px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+.lead{font-size:clamp(17px,1.6vw,20px);color:var(--mute);max-width:36em}
+.sec-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:20px 48px;align-items:end;margin-bottom:clamp(36px,5vw,64px)}
+.num{font-variant-numeric:tabular-nums}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+/* nav: solid, no glass */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;display:flex;align-items:center;gap:20px;padding-block:12px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));background:var(--bg);border-bottom:1px solid var(--line)}
+.logo{font:800 22px/1 Archivo,sans-serif;font-stretch:70%;text-decoration:none;display:flex;gap:8px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--hot);position:relative;flex:none}
+.dot::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--hot);animation:ring 2.4s var(--out) infinite}
+.nav .links{display:flex;gap:22px;margin-left:auto;font-size:15px}
+.nav .links a{text-decoration:none;color:var(--mute);transition:color 150ms ease-out}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 22px;border-radius:999px;font:600 15px/1 Inter,sans-serif;text-decoration:none;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;white-space:nowrap;transition:background-color 150ms ease-out,color 150ms ease-out}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn .in{display:inline-flex;align-items:center;gap:10px;transition:transform 150ms ease-out}
+.btn:active .in{transform:scale(.96)}
+.btn .ic{transition:transform 250ms var(--spring)}
+.prog{position:fixed;left:0;right:0;top:0;height:3px;background:var(--hot);transform-origin:0 50%;z-index:40;display:none}
+/* hero */
+.hero{padding-top:clamp(28px,4vw,56px)}
+.name{font-size:clamp(72px,16vw,230px);font-stretch:62%;line-height:.82;letter-spacing:-.02em;display:flex;flex-wrap:wrap;gap:0 .18em}
+.name .w{display:inline-flex;overflow:hidden;padding-bottom:.04em}
+.name .ch{display:inline-block}
+.hero-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);grid-template-areas:"intro scene";gap:32px 56px;margin-top:clamp(20px,3vw,40px);align-items:center}
+.intro{grid-area:intro;display:grid;gap:26px;align-content:center}
+.role{font:600 clamp(20px,2vw,26px)/1.3 Inter,sans-serif;letter-spacing:-.01em}
+.role b{color:var(--blue);font-weight:600}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.avail{display:flex;align-items:center;gap:12px;padding-top:20px;border-top:1px solid var(--line);font-size:15px;color:var(--mute)}
+.avail b{color:var(--ink);font-weight:600}
+.scene-wrap{grid-area:scene}
+.scene{position:relative;aspect-ratio:900/560;width:100%}
+.scene svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pad{position:absolute;left:4.44%;top:21.07%;width:21.56%;height:53.57%;border-radius:14px;cursor:crosshair;touch-action:none;outline-offset:4px}
+.pad:focus-visible{outline:2px solid var(--blue)}
+.cap{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--mute);margin-top:12px;justify-content:center}
+.cap span{display:inline-flex;align-items:center;gap:8px}
+.cap i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.cap .try{color:var(--ink);font-weight:600}
+/* marquee */
+.marq{background:var(--blue);color:#fff;overflow:hidden;padding-block:22px}
+.track{display:flex;width:max-content;animation:slide 34s linear infinite}
+.track span{font:800 clamp(40px,6vw,84px)/1 Archivo,sans-serif;font-stretch:65%;text-transform:uppercase;padding-inline:.35em;white-space:nowrap;display:flex;align-items:center;gap:.7em}
+.track span::after{content:"";width:.28em;height:.28em;border-radius:50%;background:var(--hot)}
+.marq.off .track,.marq:hover .track{animation-play-state:paused}
+/* work */
+.work{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
+.card{border:1px solid var(--line);border-radius:24px;padding:clamp(22px,3vw,36px);background:var(--paper);transition:border-color 200ms ease-out}
+.prod{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:18px}
+.prod small{font-size:14px;color:var(--mute);white-space:nowrap}
+.feat{list-style:none;padding:0;margin:0;display:grid}
+.feat li{padding-block:14px;border-top:1px solid var(--line);display:grid;gap:2px}
+.feat b{font-weight:600}
+.feat span{color:var(--mute);font-size:15px}
+.stackc{display:grid;gap:16px;align-content:start}
+.card.dark{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card.dark .feat li{border-color:color-mix(in srgb,var(--bg) 18%,transparent)}
+.card.dark .feat span,.card.dark .prod small{color:color-mix(in srgb,var(--bg) 70%,transparent)}
+/* timeline */
+.tl{display:grid}
+.tl-row{display:grid;grid-template-columns:minmax(150px,250px) minmax(0,1fr);gap:20px;align-items:center;padding-block:14px;border-bottom:1px solid var(--line)}
+.tl-row b{display:block;font-weight:600}
+.tl-row span{font-size:14px;color:var(--mute)}
+.lane{position:relative;height:40px;background:var(--soft);border-radius:8px}
+.bar{position:absolute;top:0;bottom:0;border-radius:8px;background:var(--ink);transform-origin:0 50%}
+.bar.now{background:var(--blue)}
+.bar.now .dot{position:absolute;right:-5px;top:50%;margin-top:-5px}
+.axis{display:grid;grid-template-columns:minmax(150px,250px) minmax(0,1fr);gap:20px;font-size:13px;color:var(--mute);padding-top:10px}
+.ticks{position:relative;height:20px}
+.ticks span{position:absolute;transform:translateX(-50%)}
+/* chat */
+.chatband{background:var(--soft)}
+.chat-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:48px;align-items:start}
+.chat{background:var(--paper);border:1px solid var(--line);border-radius:28px;padding:clamp(16px,2.5vw,28px);display:grid;gap:16px}
+.log{display:grid;gap:18px;min-height:300px;align-content:start}
+.msg{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;animation:enter 300ms ease-out both}
+.av{width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:800 13px/1 Archivo,sans-serif;font-stretch:75%}
+.msg.me{grid-template-columns:minmax(0,1fr);justify-items:end}
+.msg.me p{background:var(--soft);padding:10px 16px;border-radius:20px 20px 6px 20px;max-width:85%}
+.msg.bot p{padding-top:5px}
+.caret{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ink);margin-left:4px;vertical-align:middle;animation:blink 1s ease-in-out infinite}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:10px 16px;font:500 14px/1.2 Inter,sans-serif;cursor:pointer;min-height:44px;transition:transform 150ms ease-out,border-color 150ms ease-out,background-color 150ms ease-out}
+.chip:active{transform:scale(.96)}
+.chip[aria-pressed=true]{border-color:var(--ink)}
+.chip:disabled{cursor:progress}
+.composer{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:999px;padding:8px 8px 8px 20px;color:var(--mute);font-size:15px}
+.composer span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.send{width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;flex:none}
+/* projects */
+.projs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.proj{display:grid;padding:0;overflow:hidden}
+.proj.big{grid-column:1/-1;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.art{height:240px;background:var(--soft);position:relative;overflow:hidden}
+.proj.big .art{height:auto;min-height:300px}
+.art svg{position:absolute;inset:0;width:100%;height:100%;transition:transform 400ms var(--out)}
+.pbody{padding:clamp(22px,3vw,36px);display:grid;gap:14px;align-content:center}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--mute)}
+.link{display:inline-flex;align-items:center;gap:8px;font-weight:600;text-decoration:none;color:var(--blue)}
+.car{animation:park 6s var(--out) infinite}
+.tick{stroke-dasharray:30;stroke-dashoffset:30;animation:tick 4.5s var(--out) infinite}
+.strike{transform-origin:0 50%;transform:scaleX(0);animation:strike 4.5s var(--out) infinite}
+.squig{stroke-dasharray:420;stroke-dashoffset:420;animation:draw 4s ease-in-out infinite}
+.paused .car,.paused .tick,.paused .strike,.paused .squig{animation-play-state:paused}
+/* about */
+.about{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 40px}
+.about h3{margin-bottom:12px}
+.rows div{padding-block:12px;border-top:1px solid var(--line)}
+.rows b{display:block;font-weight:600}
+.rows span{font-size:14px;color:var(--mute)}
+.skills{display:flex;flex-wrap:wrap;gap:8px;padding-top:12px;border-top:1px solid var(--line)}
+.skills span{border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:500}
+.skills span.k{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+/* contact */
+.contact{background:var(--blue);color:#fff}
+.contact h2{font-size:clamp(52px,10vw,150px);max-width:11ch;line-height:.92}
+.clist{display:grid;margin-top:clamp(32px,5vw,64px);border-top:1px solid rgba(255,255,255,.35)}
+.clist a{display:grid;grid-template-columns:minmax(110px,200px) minmax(0,1fr) auto;gap:16px;align-items:center;padding-block:22px;border-bottom:1px solid rgba(255,255,255,.35);text-decoration:none}
+.clist span{font-size:15px;opacity:.85}
+.clist b{font:800 clamp(24px,3.6vw,46px)/1.05 Archivo,sans-serif;font-stretch:72%;overflow-wrap:anywhere}
+.clist .ic{font-size:28px;transition:transform 250ms var(--spring)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:14px;color:var(--mute)}
+@media (hover:hover) and (pointer:fine){
+.nav .links a:hover{color:var(--ink)}
+.btn:hover .ic{transform:translateX(4px)}
+.btn.ghost:hover{background:var(--ink);color:var(--bg)}
+.card:hover{border-color:color-mix(in srgb,var(--blue) 45%,var(--line))}
+.proj:hover .art svg{transform:scale(1.03)}
+.chip:hover{background:var(--soft)}
+.clist a:hover .ic{transform:translate(6px,-6px)}
+.link:hover .ic{transform:translateX(4px)}
+}
+.link .ic{transition:transform 250ms var(--spring)}
+@keyframes slide{to{transform:translateX(-50%)}}
+@keyframes ring{0%{transform:scale(1);opacity:.7}80%,100%{transform:scale(2.6);opacity:0}}
+@keyframes enter{from{opacity:0;transform:translateY(12px)}}
+@keyframes blink{50%{opacity:.3}}
+@keyframes park{0%,8%{transform:translateY(-130px)}28%,70%{transform:translateY(0)}90%,100%{transform:translateY(-130px)}}
+@keyframes tick{0%,15%{stroke-dashoffset:30}30%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:30}}
+@keyframes strike{0%,22%{transform:scaleX(0)}36%,85%{transform:scaleX(1)}100%{transform:scaleX(0)}}
+@keyframes draw{0%{stroke-dashoffset:420}55%,80%{stroke-dashoffset:0}100%{stroke-dashoffset:-420}}
+@keyframes bar{from{transform:scaleX(0)}}
+@supports (animation-timeline:scroll()){@media (prefers-reduced-motion:no-preference){.prog{display:block;animation:bar linear both;animation-timeline:scroll(root)}}}
+@media (prefers-reduced-motion:reduce){
+*,*::before,*::after{animation:none!important}
+html{scroll-behavior:auto}
+.tick,.squig{stroke-dashoffset:0}.strike{transform:none}
+}
+@media (max-width:900px){
+.hero-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"scene" "intro"}
+.chat-grid{grid-template-columns:minmax(0,1fr);gap:32px}
+.sec-head{grid-template-columns:minmax(0,1fr)}
+.about{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.about>:last-child{grid-column:1/-1}
+}
+@media (max-width:640px){
+.nav .links{display:none}
+.nav .btn{margin-left:auto}
+.work,.projs,.about,.proj.big{grid-template-columns:minmax(0,1fr)}
+.proj.big .art{min-height:240px}
+.tl-row,.axis{grid-template-columns:minmax(0,1fr);gap:8px}
+.axis .lbl{display:none}
+.clist a{grid-template-columns:minmax(0,1fr) auto}
+.clist span{grid-column:1/-1}
+}
+</style>
+
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></symbol>
+</svg>
+
+<div class="prog" aria-hidden="true"></div>
+<nav class="nav" aria-label="Main">
+  <a class="logo" href="#top"><span class="dot" aria-hidden="true"></span>GOKUL NATH</a>
+  <div class="links"><a href="#work">Work</a><a href="#path">Career</a><a href="#ask">Ask</a><a href="#projects">Projects</a><a href="#about">About</a></div>
+  <a class="btn mag" href="#contact"><span class="in">Let's talk <svg class="ic"><use href="#i-arrow"/></svg></span></a>
+</nav>
+
+<header class="band hero" id="top">
+  <div class="wrap">
+    <h1 class="name" aria-label="Gokul Nath"><span class="w" data-split>Gokul</span><span class="w" data-split>Nath</span></h1>
+    <div class="hero-grid">
+      <div class="intro">
+        <p class="role chunk">Mobile application developer at <b>Zoho</b>, shipping features for Zoho CRM, Bigin and Zoho Meeting on Android and iOS.</p>
+        <p class="lead chunk">I've grown through four roles at Zoho since 2023, from frontend and backend work to iOS, Android and now Member Technical Staff. Kotlin Multiplatform is where I'm heading next.</p>
+        <div class="ctas chunk">
+          <a class="btn mag" href="#work"><span class="in">See my work <svg class="ic"><use href="#i-arrow"/></svg></span></a>
+          <a class="btn ghost mag" href="tel:+919361551269"><span class="in"><svg class="ic"><use href="#i-phone"/></svg><span class="num">+91 93615 51269</span></span></a>
+        </div>
+        <p class="avail chunk"><span class="dot" aria-hidden="true"></span><span><b>Open to new roles</b> in India, abroad or remote</span></p>
+      </div>
+      <div class="scene-wrap chunk">
+        <div class="scene" id="scene">
+          <div class="pad" id="pad" tabindex="0" role="img" aria-label="Drawing pad on phone A. Draw here and your stroke streams through a Ktor server to phone B."></div>
+        </div>
+        <div class="cap"><span class="try">Draw on the left phone</span><span><i style="background:var(--blue)"></i>Phone A draws</span><span><i style="background:var(--hot)"></i>Ktor relays each point</span><span><i style="background:var(--ink)"></i>Phone B redraws live</span></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="marq" id="marq" aria-hidden="true"><div class="track" id="track"></div></div>
+
+<section class="band" id="work">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <h2>What I build at Zoho</h2>
+      <p class="lead">As Member Technical Staff I work across three products businesses use every day, with a lot of enterprise security and real-time work.</p>
+    </div>
+    <div class="work">
+      <article class="card rv">
+        <div class="prod"><h3>Zoho CRM</h3><small>5 features</small></div>
+        <ul class="feat">
+          <li><b>Microsoft Intune integration</b><span>Managed-device support so companies can run CRM under their Intune policies.</span></li>
+          <li><b>Watermarking captured images</b><span>Images captured inside the app carry a watermark.</span></li>
+          <li><b>White-labeled CRM for portal users</b><span>A branded CRM experience for customers' portal users.</span></li>
+          <li><b>Appointments module</b><span>Support for the Appointments module in the mobile app.</span></li>
+          <li><b>Location enforcement</b><span>Location rules applied to actions, configured to each requirement.</span></li>
+        </ul>
+      </article>
+      <div class="stackc">
+        <article class="card dark rv">
+          <div class="prod"><h3>Bigin by Zoho CRM</h3><small>1 feature</small></div>
+          <ul class="feat"><li><b>Email linking</b><span>Linking emails to the records they belong to.</span></li></ul>
+        </article>
+        <article class="card rv">
+          <div class="prod"><h3>Zoho Meeting</h3><small>1 feature</small></div>
+          <ul class="feat"><li><b>In-meeting chat UI</b><span>Built and finished the chat interface used during live meeting sessions.</span></li></ul>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="path" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <h2>Four roles in three years</h2>
+      <p class="lead">Every role at Zoho, drawn to scale from May 2023 to today. Each one added a new platform.</p>
+    </div>
+    <div class="tl" id="tl"></div>
+  </div>
+</section>
+
+<section class="band chatband" id="ask">
+  <div class="wrap chat-grid">
+    <div class="sec-head rv" style="margin:0;grid-template-columns:minmax(0,1fr)">
+      <h2>Ask my portfolio</h2>
+      <p class="lead">Pick a question and the answer streams in, the way a chat assistant replies. The answers are written by me, not generated.</p>
+    </div>
+    <div class="chat rv">
+      <div class="log" id="log" aria-live="polite"></div>
+      <div class="chips" id="chips"></div>
+      <div class="composer" aria-hidden="true"><span id="ghost">Ask about Gokul…</span><span class="send"><svg class="ic"><use href="#i-up"/></svg></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="projects">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <h2>Side projects</h2>
+      <p class="lead">Things I built to learn real-time networking, app architecture and the same problem in two languages.</p>
+    </div>
+    <div class="projs" id="projs">
+      <article class="card proj big rv">
+        <div class="art"><svg viewBox="0 0 420 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="60" y="50" width="120" height="200" rx="20" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/><rect x="240" y="50" width="120" height="200" rx="20" fill="var(--paper)" stroke="var(--ink)" stroke-width="3"/><path class="squig" d="M80 190 C95 110 125 110 130 155 S160 200 158 110" fill="none" stroke="var(--blue)" stroke-width="5" stroke-linecap="round"/><path class="squig" style="animation-delay:.5s" d="M260 190 C275 110 305 110 310 155 S340 200 338 110" fill="none" stroke="var(--hot)" stroke-width="5" stroke-linecap="round"/><path d="M182 150 H238" stroke="var(--mute)" stroke-width="2" stroke-dasharray="4 5"/></svg></div>
+        <div class="pbody"><h3>Real-time drawing game</h3><p>A Scribble-style iOS game. A Ktor server relays drawing points from one device to another, and the receiving phone redraws them on a canvas as they arrive.</p><div class="tags"><span>iOS</span><span>Ktor</span><span>Real-time</span><span>Canvas</span></div><a class="link" href="#top">Try it at the top of this page <svg class="ic"><use href="#i-arrow"/></svg></a></div>
+      </article>
+      <article class="card proj rv">
+        <div class="art"><svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g stroke="var(--mute)" stroke-width="2"><path d="M40 70 V190 M100 70 V190 M160 70 V190 M220 70 V190 M280 70 V190"/></g><rect x="52" y="100" width="36" height="62" rx="9" fill="var(--ink)"/><rect class="car" x="112" y="100" width="36" height="62" rx="9" fill="var(--blue)"/><rect x="232" y="100" width="36" height="62" rx="9" fill="var(--ink)"/><rect class="car" style="animation-delay:2.4s" x="172" y="100" width="36" height="62" rx="9" fill="var(--hot)"/></svg></div>
+        <div class="pbody"><h3>Parking lot system</h3><p>A parking lot manager built as an app and as a console program, each in both Kotlin and Java, to compare design and language trade-offs.</p><div class="tags"><span>Kotlin</span><span>Java</span><span>OOP design</span></div></div>
+      </article>
+      <article class="card proj rv">
+        <div class="art"><svg viewBox="0 0 320 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g font-family="Inter" font-size="15" fill="var(--ink)"><rect x="60" y="48" width="200" height="34" rx="10" fill="var(--paper)"/><rect x="72" y="57" width="16" height="16" rx="5" fill="none" stroke="var(--ink)" stroke-width="2"/><path class="tick" d="M75 65 l4 4 l7 -8" fill="none" stroke="var(--blue)" stroke-width="3"/><text x="100" y="70">Ship build</text><rect class="strike" x="100" y="64" width="72" height="2" fill="var(--ink)"/><rect x="60" y="92" width="200" height="34" rx="10" fill="var(--paper)"/><rect x="72" y="101" width="16" height="16" rx="5" fill="none" stroke="var(--ink)" stroke-width="2"/><path class="tick" style="animation-delay:.6s" d="M75 109 l4 4 l7 -8" fill="none" stroke="var(--blue)" stroke-width="3"/><text x="100" y="114">Review PR</text><rect x="60" y="136" width="200" height="34" rx="10" fill="var(--paper)"/><rect x="72" y="145" width="16" height="16" rx="5" fill="none" stroke="var(--ink)" stroke-width="2"/><text x="100" y="158">Study for BCA</text></g></svg></div>
+        <div class="pbody"><h3>To-do list app</h3><p>A task manager for iOS covering the basics done properly: adding, completing and organising tasks.</p><div class="tags"><span>iOS</span><span>Task management</span></div></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="about" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <h2>Beyond the code</h2>
+      <p class="lead">From Chengalpattu, Tamil Nadu. Working full-time while studying for a BCA.</p>
+    </div>
+    <div class="about">
+      <div class="rv"><h3>Education</h3><div class="rows">
+        <div><b>BCA, SRM Institute of Science and Technology</b><span class="num">Jun 2026 – May 2029, in progress</span></div>
+        <div><b>MSP Solai Nadar Memorial Hr. Sec. School</b><span class="num">Computer Technology, 2016 – 2023</span></div>
+        <div><b>Annamalaiyaar School</b><span class="num">Primary education, 2009 – 2016</span></div></div></div>
+      <div class="rv"><h3>Off the keyboard</h3><div class="rows">
+        <div><b>School People Leader</b><span>Student leadership at school</span></div>
+        <div><b>Active sportsperson</b><span>Active in sports</span></div>
+        <div><b>Thirukkural narrator</b><span>Speaks Tamil, Saurashtra and English</span></div></div></div>
+      <div class="rv"><h3>Toolkit</h3><div class="skills">
+        <span class="k">Kotlin</span><span class="k">Android</span><span class="k">iOS</span><span class="k">Kotlin Multiplatform</span><span>Java</span><span>Ktor</span><span>Mobile UI design</span><span>Frontend</span><span>Backend</span><span>CRM domain</span><span>Enterprise integrations</span><span>Real-time features</span><span>Leadership</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band contact" id="contact">
+  <div class="wrap">
+    <h2 class="rv">Let's build the next app together</h2>
+    <div class="clist">
+      <a href="tel:+919361551269"><span>Phone</span><b class="num">+91 93615 51269</b><svg class="ic"><use href="#i-out"/></svg></a>
+      <a href="mailto:gokulg1022@gmail.com"><span>Email</span><b>gokulg1022@gmail.com</b><svg class="ic"><use href="#i-out"/></svg></a>
+      <a href="https://linkedin.com/in/gokul-nath-356051270"><span>LinkedIn</span><b>in/gokul-nath-356051270</b><svg class="ic"><use href="#i-out"/></svg></a>
+    </div>
+  </div>
+</section>
+
+<footer class="band" style="padding-block:28px">
+  <div class="wrap"><span>© 2026 Gokul Nath</span><span>Chengalpattu, Tamil Nadu, India</span></div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+{
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NS = 'http://www.w3.org/2000/svg';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const onScreen = (el, fn) => { const io = new IntersectionObserver(es => es.forEach(e => fn(e.isIntersecting))); io.observe(el); return io; };
+
+/* split name */
+let ci = 0;
+document.querySelectorAll('[data-split]').forEach(w => {
+  const t = w.textContent; w.textContent = '';
+  for (const c of t) { const s = document.createElement('span'); s.className = 'ch'; s.textContent = c; s.setAttribute('aria-hidden', 'true'); w.appendChild(s); ci++; }
+});
+
+/* marquee, paused off-screen */
+const words = ['Android', 'iOS', 'Kotlin Multiplatform', 'Kotlin', 'Java', 'Ktor', 'Zoho CRM', 'Bigin', 'Zoho Meeting'];
+const one = words.map(w => `<span>${w}</span>`).join('');
+document.getElementById('track').innerHTML = one + one;
+const marq = document.getElementById('marq');
+const marqIO = onScreen(marq, v => marq.classList.toggle('off', !v));
+const projs = document.getElementById('projs');
+const projIO = onScreen(projs, v => projs.classList.toggle('paused', !v));
+
+/* timeline at true scale */
+const roles = [
+  ['Developer Intern', 'Frontend, backend and iOS', '2023-05', '2024-04'],
+  ['iOS App Developer Intern', 'iOS', '2024-04', '2024-06'],
+  ['Android Developer Intern', 'Android', '2024-07', '2025-08'],
+  ['Member Technical Staff', 'CRM, Bigin, Meeting', '2025-09', null]
+];
+const mon = s => { const [y, m] = s.split('-').map(Number); return y * 12 + m - 1; };
+const today = new Date(); const nowM = today.getFullYear() * 12 + today.getMonth() + 1;
+const t0 = mon('2023-05'), span = nowM - t0;
+const MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmt = s => { const d = mon(s); return MN[d % 12] + ' ' + Math.floor(d / 12); };
+document.getElementById('tl').innerHTML = roles.map(([r, sub, a, b]) => {
+  const s = mon(a), e = b ? mon(b) + 1 : nowM;
+  return `<div class="tl-row"><div><b>${r}</b><span class="num">${fmt(a)} – ${b ? fmt(b) : 'Present'}, ${sub}</span></div><div class="lane"><div class="bar${b ? '' : ' now'}" style="left:${(s - t0) / span * 100}%;width:${(e - s) / span * 100}%">${b ? '' : '<span class="dot"></span>'}</div></div></div>`;
+}).join('') + `<div class="axis"><span class="lbl"></span><div class="ticks num">${[2024, 2025, 2026].map(y => `<span style="left:${(y * 12 - t0) / span * 100}%">${y}</span>`).join('')}</div></div>`;
+
+/* chat */
+const QA = [
+  ['What do you build at Zoho?', 'I\'m a Member Technical Staff at Zoho. In Zoho CRM I built the Microsoft Intune integration, watermarking for captured images, a white-labeled CRM for portal users, Appointments module support and location enforcement. In Bigin I built email linking, and in Zoho Meeting I finished the in-meeting chat UI.'],
+  ['Tell me about the drawing game', 'It\'s a Scribble-style iOS game. As one player draws, each point goes to a Ktor server, which relays it to the other device in real time. That phone redraws the stroke on a canvas as the points arrive. Try it on the phones at the top of this page.'],
+  ['Android or iOS?', 'Both. I interned on iOS (Apr–Jun 2024), then Android (Jul 2024–Aug 2025), and I write Kotlin and Java day to day. That\'s why Kotlin Multiplatform excites me: one shared codebase, native apps on both sides.'],
+  ['Open to relocate?', 'Yes. I\'m based in Chengalpattu, near Chennai, and I\'m open to roles anywhere in India, abroad, or fully remote.'],
+  ['How do I reach you?', 'Call +91 93615 51269, email gokulg1022@gmail.com, or find me on LinkedIn at in/gokul-nath-356051270.']
+];
+const log = document.getElementById('log'), chips = document.getElementById('chips'), ghost = document.getElementById('ghost');
+let streamId = 0;
+function add(cls, html) { const d = document.createElement('div'); d.className = 'msg ' + cls; d.innerHTML = html; log.appendChild(d); return d; }
+function ask(k, instant) {
+  const id = ++streamId; /* interruptible: a new question cancels the running stream */
+  const [q, a] = QA[k];
+  chips.querySelectorAll('.chip').forEach((c, j) => c.setAttribute('aria-pressed', j === k));
+  log.innerHTML = '';
+  add('me', `<p>${esc(q)}</p>`);
+  const b = add('bot', `<span class="av">GN</span><p></p>`).querySelector('p');
+  if (instant || reduce) { b.textContent = a; return; }
+  const toks = a.split(/(\s+)/); let n = 0;
+  b.innerHTML = '<span class="caret"></span>';
+  setTimeout(function step() {
+    if (id !== streamId) return;
+    n += 2; b.innerHTML = esc(toks.slice(0, n).join('')) + '<span class="caret"></span>';
+    if (n < toks.length) setTimeout(step, 26 + Math.random() * 36); else b.textContent = a;
+  }, 420);
+}
+chips.innerHTML = QA.map((x, k) => `<button class="chip" type="button" data-k="${k}" aria-pressed="false">${esc(x[0])}</button>`).join('');
+chips.addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) ask(+c.dataset.k); });
+chips.addEventListener('pointerover', e => { const c = e.target.closest('.chip'); if (c) ghost.textContent = c.textContent; });
+ask(0, true);
+
+/* hero scene: phone A -> Ktor -> phone B */
+const scene = document.getElementById('scene'), pad = document.getElementById('pad');
+const phone = (x, label, id) => `<g transform="translate(${x} 30)">
+  <rect x="8" y="16" width="250" height="490" rx="44" fill="var(--blue)" opacity=".10"/>
+  <rect width="250" height="490" rx="42" fill="#11131a"/>
+  <rect x="12" y="12" width="226" height="466" rx="32" fill="var(--paper)"/>
+  <rect x="95" y="22" width="60" height="16" rx="8" fill="#11131a"/>
+  <text id="${id}h" x="125" y="70" text-anchor="middle" font-family="Inter" font-weight="600" font-size="17" fill="var(--ink)">${label}</text>
+  <rect id="${id}bg" x="28" y="88" width="194" height="300" rx="18" fill="var(--soft)"/>
+  <rect x="28" y="404" width="194" height="50" rx="25" fill="var(--soft)"/>
+  <text id="${id}" x="48" y="435" font-family="Inter" font-size="16" fill="var(--mute)"></text>
+</g>`;
+scene.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 900 560" xmlns="${NS}" aria-hidden="true">
+  <path id="wire" d="M262 280 C320 280 330 290 450 290 C570 290 580 280 638 280" fill="none" stroke="var(--line)" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>
+  ${phone(12, 'Your turn to draw', 'ta')}${phone(638, 'Guess the word', 'tb')}
+  <g id="pk"></g>
+  <g transform="translate(450 290)"><rect id="halo" x="-64" y="-54" width="128" height="108" rx="28" fill="var(--hot)" opacity="0"/><rect x="-56" y="-46" width="112" height="92" rx="22" fill="var(--ink)"/>
+  <text y="2" text-anchor="middle" font-family="Archivo" font-stretch="70%" font-weight="800" font-size="34" fill="var(--bg)">KTOR</text>
+  <text y="26" text-anchor="middle" font-family="Inter" font-size="13" fill="var(--bg)" opacity=".7">server</text></g>
+  <path id="sa" fill="none" stroke="var(--blue)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path id="sb" fill="none" stroke="var(--blue)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle id="pen" r="9" fill="var(--blue)" stroke="var(--paper)" stroke-width="3"/>
+  <circle id="rem" r="7" fill="var(--hot)"/>
+</svg>`);
+const $ = id => scene.querySelector('#' + id);
+const wire = $('wire'), WL = wire.getTotalLength(), sa = $('sa'), sb = $('sb'), pen = $('pen'), rem = $('rem'), pk = $('pk'), halo = $('halo'), ta = $('ta'), tb = $('tb'), tah = $('tah'), tabg = $('tabg');
+const BOX = { x: 40, y: 118, w: 194, h: 300 }, DX = 626;
+const shapes = [
+  ['heart', t => { const a = t * Math.PI * 2; return [16 * Math.sin(a) ** 3 / 17, -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 17]; }],
+  ['star', t => { const k = Math.floor(t * 5), f = t * 5 - k, p = j => { const a = -Math.PI / 2 + j * 4 * Math.PI / 5; return [Math.cos(a), Math.sin(a)]; }; const A = p(k), B = p(k + 1); return [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f]; }],
+  ['snail', t => { const a = t * Math.PI * 5.5, r = .12 + t * .85; return [Math.cos(a) * r, Math.sin(a) * r]; }],
+  ['wave', t => [-.95 + t * 1.9, Math.sin(t * Math.PI * 4) * .45]]
+];
+const build = (f, dx) => { const pts = []; for (let k = 0; k <= 160; k++) { const [x, y] = f(k / 160); pts.push((dx + BOX.x + 97 + x * 78).toFixed(1) + ' ' + (BOX.y + 150 + y * 100).toFixed(1)); } return 'M' + pts.join('L'); };
+const DRAW = 2600, LAT = 700, HOLD = 1600, FADE = 450, CYCLE = DRAW + LAT + HOLD + FADE;
+let mode = 'auto', si = 0, start = 0, LA = 1, LB = 1, cur = '', lastEmit = 0, running = false, visible = true;
+let packets = [], pool = [], strokes = [], lastInput = 0, drawing = false;
+function setText(el, s, col) { el.textContent = s; el.setAttribute('fill', col || 'var(--mute)'); }
+function loadShape(k) {
+  const [name, f] = shapes[k]; cur = name;
+  sa.setAttribute('d', build(f, 0)); sb.setAttribute('d', build(f, DX));
+  LA = sa.getTotalLength(); LB = sb.getTotalLength();
+  sa.style.strokeDasharray = LA; sb.style.strokeDasharray = LB;
+  setText(ta, 'Word: ' + name); setText(tb, 'Type your guess…'); tah.textContent = 'Your turn to draw';
+}
+function emit(ts) { if (ts - lastEmit < 90) return; lastEmit = ts; const el = pool.pop() || pk.appendChild(document.createElementNS(NS, 'circle')); el.setAttribute('r', 6); el.setAttribute('fill', 'var(--hot)'); packets.push({ el, born: ts }); }
+const ez = x => 1 - Math.pow(1 - x, 3);
+const pathOf = (list, dx) => list.filter(s => s.length).map(s => 'M' + s.map(p => (p.x + dx).toFixed(1) + ' ' + p.y.toFixed(1)).join('L')).join('');
+function frame(ts) {
+  if (!visible) { running = false; return; } /* stop condition: off-screen */
+  if (mode === 'auto') {
+    if (!start) start = ts;
+    let t = ts - start;
+    if (t > CYCLE) { start = ts; t = 0; si = (si + 1) % shapes.length; loadShape(si); }
+    const pa = Math.min(1, t / DRAW), pb = Math.max(0, Math.min(1, (t - LAT) / DRAW));
+    sa.style.strokeDashoffset = LA * (1 - pa); sb.style.strokeDashoffset = LB * (1 - pb);
+    const P = sa.getPointAtLength(LA * pa), Q = sb.getPointAtLength(LB * pb);
+    pen.setAttribute('cx', P.x); pen.setAttribute('cy', P.y); rem.setAttribute('cx', Q.x); rem.setAttribute('cy', Q.y);
+    const op = Math.max(0, t > DRAW + LAT + HOLD ? 1 - (t - DRAW - LAT - HOLD) / FADE : 1);
+    sa.style.opacity = sb.style.opacity = op;
+    pen.style.opacity = pa < 1 ? op : 0; rem.style.opacity = pb > 0 && pb < 1 ? op : 0;
+    if (pb >= 1 && tb.textContent[0] === 'T') setText(tb, cur + ', guessed it', 'var(--blue)');
+    if (pa < 1) emit(ts);
+  } else {
+    /* user mode: phone B replays points LAT ms behind */
+    const cut = ts - LAT;
+    const seen = strokes.map(s => s.filter(p => p.t <= cut));
+    sb.setAttribute('d', pathOf(seen, DX) || 'M0 0');
+    const last = seen.flat().pop();
+    if (last && last.t > cut - 120) { rem.style.opacity = 1; rem.setAttribute('cx', last.x + DX); rem.setAttribute('cy', last.y); } else rem.style.opacity = 0;
+    const idle = ts - lastInput;
+    if (!drawing && idle > LAT && tb.textContent[0] === 'R') setText(tb, 'Nice drawing', 'var(--blue)');
+    if (!drawing && idle > 3200) backToAuto(ts);
+  }
+  let mid = 0;
+  for (const p of packets) {
+    const u = (ts - p.born) / LAT;
+    if (u >= 1) { p.done = true; p.el.style.opacity = 0; pool.push(p.el); continue; }
+    const pt = wire.getPointAtLength(WL * ez(u));
+    p.el.setAttribute('cx', pt.x); p.el.setAttribute('cy', pt.y); p.el.style.opacity = 1;
+    if (Math.abs(u - .5) < .14) mid++;
+  }
+  packets = packets.filter(p => !p.done);
+  halo.style.opacity = Math.min(.25, mid * .09);
+  requestAnimationFrame(frame);
+}
+function run() { if (!running && !reduce) { running = true; requestAnimationFrame(frame); } }
+function backToAuto() { mode = 'auto'; strokes = []; start = 0; si = (si + 1) % shapes.length; loadShape(si); tabg.setAttribute('fill', 'var(--soft)'); }
+const sceneIO = onScreen(scene, v => { visible = v; if (v) run(); });
+
+/* drawing pad: pointer capture, 1:1 tracking, highlight on press, interrupts autoplay */
+function local(e) { const r = pad.getBoundingClientRect(); return { x: BOX.x + Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * BOX.w, y: BOX.y + Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)) * BOX.h, t: performance.now() }; }
+pad.addEventListener('pointerdown', e => {
+  e.preventDefault(); pad.setPointerCapture(e.pointerId); drawing = true;
+  if (mode === 'auto' || performance.now() - lastInput > 4000) { strokes = []; }
+  mode = 'user';
+  sa.style.strokeDasharray = 'none'; sb.style.strokeDasharray = 'none'; sa.style.strokeDashoffset = 0; sb.style.strokeDashoffset = 0;
+  sa.style.opacity = sb.style.opacity = 1;
+  tah.textContent = 'You\'re drawing'; setText(ta, 'Streaming to phone B'); setText(tb, 'Receiving strokes…');
+  tabg.setAttribute('fill', 'color-mix(in srgb, var(--blue) 8%, var(--soft))');
+  const p = local(e); strokes.push([p]); lastInput = p.t; move(p);
+  run();
+});
+function move(p) { sa.setAttribute('d', pathOf(strokes, 0)); pen.style.opacity = 1; pen.setAttribute('cx', p.x); pen.setAttribute('cy', p.y); }
+pad.addEventListener('pointermove', e => {
+  if (!drawing) return;
+  const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+  for (const ev of evs) strokes[strokes.length - 1].push(local(ev));
+  const p = strokes[strokes.length - 1].at(-1); lastInput = p.t; move(p); emit(p.t);
+});
+const end = () => { if (!drawing) return; drawing = false; pen.style.opacity = 0; lastInput = performance.now(); setText(ta, 'Draw again or wait'); };
+pad.addEventListener('pointerup', end); pad.addEventListener('pointercancel', end);
+
+loadShape(0);
+if (reduce) {
+  sa.style.strokeDashoffset = 0; sb.style.strokeDashoffset = 0; pen.style.opacity = 0; rem.style.opacity = 0;
+  setText(tb, 'heart, guessed it', 'var(--blue)');
+  pad.addEventListener('pointermove', () => { sb.setAttribute('d', pathOf(strokes, DX)); });
+} else run();
+
+/* GSAP: intro timeline, one scrubbed scroll moment, reveals, magnetic buttons */
+if (window.gsap && window.ScrollTrigger) {
+  gsap.registerPlugin(ScrollTrigger);
+  gsap.defaults({ ease: 'power3.out' });
+  const mm = gsap.matchMedia();
+  mm.add({ motion: '(prefers-reduced-motion: no-preference)', fine: '(hover: hover) and (pointer: fine)' }, ctx => {
+    const { motion, fine } = ctx.conditions;
+    if (!motion) return;
+    const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
+    tl.from('.name .ch', { yPercent: 105, duration: .9, stagger: .045 })
+      .from('.chunk', { autoAlpha: 0, y: 12, filter: 'blur(4px)', duration: .5, stagger: .1, ease: 'power3.out', clearProps: 'filter' }, '<0.35');
+    gsap.from('.bar', { scaleX: 0, ease: 'none', stagger: .2, scrollTrigger: { trigger: '#tl', start: 'top 85%', end: 'top 35%', scrub: .6 } });
+    gsap.set('.rv', { autoAlpha: 0, y: 12 });
+    ScrollTrigger.batch('.rv', { start: 'top 92%', once: true, onEnter: els => gsap.to(els, { autoAlpha: 1, y: 0, duration: .5, stagger: .1, overwrite: true }) });
+    if (fine) {
+      document.querySelectorAll('.mag').forEach(b => {
+        const qx = gsap.quickTo(b, 'x', { duration: .4, ease: 'power3' }), qy = gsap.quickTo(b, 'y', { duration: .4, ease: 'power3' });
+        b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); qx((e.clientX - r.left - r.width / 2) * .22); qy((e.clientY - r.top - r.height / 2) * .3); });
+        b.addEventListener('pointerleave', () => { qx(0); qy(0); });
+      });
+    }
+  });
+}
+}
+</script>
+</body>
+</html>
