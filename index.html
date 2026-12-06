@@ -135,8 +135,18 @@ html.fine .cur{display:block}
 /* work rail */
 .rail-sec{overflow:hidden}
 .rail-head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:24px 56px;align-items:end;margin-bottom:56px}
-.rail{display:flex;gap:18px;width:max-content;padding-right:max(5vw,16px)}
-.fc{--a:var(--volt);position:relative;flex:none;width:min(390px,82vw);min-height:400px;padding:28px;border:1px solid var(--line);border-radius:6px;background:var(--card);display:flex;flex-direction:column;gap:14px;transition:border-color 300ms ease-out,transform 400ms var(--out)}
+.rail{display:flex;gap:18px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:2px;padding:4px 2px 18px;scrollbar-width:none;cursor:grab;outline-offset:6px}
+.rail::-webkit-scrollbar{display:none}
+.rail.drag{cursor:grabbing;scroll-snap-type:none;user-select:none}
+.rail.drag .fc{pointer-events:none}
+.rail-ctl{display:flex;align-items:center;gap:12px;margin-top:22px}
+.rbtn{width:52px;height:52px;flex:none;border-radius:50%;border:1px solid #3d3d35;background:none;color:var(--ink);display:grid;place-items:center;font-size:20px;cursor:pointer;transition:background-color 200ms ease-out,color 200ms ease-out,opacity 200ms ease-out}
+.rbtn:disabled{opacity:.35;cursor:default}
+.rbtn:not(:disabled):active{transform:scale(.94)}
+.rprog{position:relative;flex:1;height:2px;margin-inline:12px;background:var(--line);border-radius:2px;overflow:hidden}
+.rprog i{position:absolute;inset:0;background:var(--volt);transform-origin:0 50%;transform:scaleX(.15)}
+.rcount{font:500 13px/1 var(--mono);color:var(--mute);min-width:64px;text-align:right}
+.fc{--a:var(--volt);position:relative;flex:none;scroll-snap-align:start;width:min(390px,82vw);min-height:400px;padding:28px;border:1px solid var(--line);border-radius:6px;background:var(--card);display:flex;flex-direction:column;gap:14px;transition:border-color 300ms ease-out,transform 400ms var(--out)}
 .fc::before{content:"";position:absolute;left:-1px;top:-1px;width:48px;height:3px;background:var(--a)}
 .fc .top{display:flex;justify-content:space-between;align-items:center}
 .fc .prod{font:500 12px/1 var(--mono);color:var(--mute);letter-spacing:.1em;text-transform:uppercase}
@@ -223,7 +233,7 @@ html.fine .cur{display:block}
 .chip:active{transform:scale(.96)}
 .chip[aria-pressed=true]{border-color:var(--volt);background:rgba(212,255,63,.1)}
 .composer{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:999px;padding:8px 8px 8px 20px;color:var(--dim);font-size:15px}
-.composer span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.composer #ghost{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .send{width:38px;height:38px;border-radius:50%;background:var(--volt);color:#0c0c0a;display:grid;place-items:center;flex:none}
 /* about */
 .about{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:start}
@@ -284,6 +294,7 @@ footer{border-top:1px solid var(--line);background:#0c0c0a}
 .cap:hover::before{clip-path:circle(150% at var(--mx,50%) var(--my,50%))}
 .cap:hover .ico,.cap:hover p,.cap:hover .ar{color:#0c0c0a}
 .cap:hover .ar{transform:translate(3px,-3px)}
+.rbtn:not(:disabled):hover{background:var(--volt);color:#0c0c0a;border-color:var(--volt)}
 .badge:hover .core{transform:scale(1.15) rotate(45deg)}
 .chip:hover{background:#1a1a17}
 .fcols a:hover{color:var(--ink)}
@@ -312,8 +323,6 @@ footer{border-top:1px solid var(--line);background:#0c0c0a}
 .step:nth-child(3){padding-left:0;border-left:0}.step:nth-child(3)::before{left:0}
 .demo,.chat-grid,.about,.proj,.rail-head{grid-template-columns:minmax(0,1fr)}
 .fcols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.rail-sec .rail{overflow-x:auto;width:auto;scroll-snap-type:x mandatory;padding-bottom:10px}
-.fc{scroll-snap-align:start}
 .hbot{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:860px){.links{display:none}.nav .btn{margin-left:auto}}
@@ -422,7 +431,10 @@ try{if(!sessionStorage.getItem('gn-seen')&&!matchMedia('(prefers-reduced-motion:
     <div><p class="eyebrow">What I build at Zoho</p><h2 class="split" id="h-work">Features shipped across <span class="grad">three products.</span></h2></div>
     <p class="lead rv">As Member Technical Staff I build for Zoho CRM, Bigin by Zoho CRM and Zoho Meeting. These are the features I've delivered.</p>
   </div>
-  <div class="wrap"><div class="rail" id="rail" tabindex="0" role="region" aria-label="Zoho features, scrolls sideways"></div></div>
+  <div class="wrap">
+    <div class="rail" id="rail" tabindex="0" role="region" aria-label="Zoho features, scrolls sideways" data-label="DRAG"></div>
+    <div class="rail-ctl"><button class="rbtn" id="rprev" type="button" aria-label="Previous features" aria-controls="rail"><svg class="ic" style="transform:rotate(-90deg)"><use href="#i-up"/></svg></button><button class="rbtn" id="rnext" type="button" aria-label="Next features" aria-controls="rail"><svg class="ic" style="transform:rotate(90deg)"><use href="#i-up"/></svg></button><div class="rprog" aria-hidden="true"><i id="rbar"></i></div><span class="rcount num" id="rcount" aria-hidden="true">01 / 07</span></div>
+  </div>
 </section>
 
 <section class="band" id="caps" style="padding-top:0" aria-labelledby="h-caps">
@@ -585,7 +597,43 @@ const feats = [
   ['Bigin by Zoho CRM', 'mail', 'Email linking', 'Linking emails to the records they belong to.', ['Email', 'Records'], 'var(--cy)'],
   ['Zoho Meeting', 'chat', 'In-meeting chat UI', 'Built and finished the chat interface used during live meeting sessions.', ['Real-time', 'Chat UI'], 'var(--vio2)']
 ];
-document.getElementById('rail').innerHTML = feats.map(([p, i, t, d, tg, a], k) => `<article class="fc" style="--a:${a}" data-cursor><div class="top"><span class="prod">${p}</span><span class="ico">${ico(i)}</span></div><span class="idx" aria-hidden="true">0${k + 1}</span><h3>${t}</h3><p>${d}</p><div class="tags">${tg.map(x => `<span>${x}</span>`).join('')}</div></article>`).join('');
+document.getElementById('rail').innerHTML = feats.map(([p, i, t, d, tg, a], k) => `<article class="fc" style="--a:${a}"><div class="top"><span class="prod">${p}</span><span class="ico">${ico(i)}</span></div><span class="idx" aria-hidden="true">0${k + 1}</span><h3>${t}</h3><p>${d}</p><div class="tags">${tg.map(x => `<span>${x}</span>`).join('')}</div></article>`).join('');
+
+/* ---------- work rail: a native sideways scroller (swipe, trackpad, drag, arrows, keyboard) ---------- */
+{
+  const rail = document.getElementById('rail'), prev = document.getElementById('rprev'), next = document.getElementById('rnext'), rbar = document.getElementById('rbar'), rcount = document.getElementById('rcount');
+  const cards = [...rail.children], N = cards.length;
+  const step = () => cards[0].offsetWidth + 18;
+  const sync = () => {
+    const max = rail.scrollWidth - rail.clientWidth, x = rail.scrollLeft;
+    const vis = Math.max(1, Math.round(rail.clientWidth / step()));
+    prev.disabled = x <= 2; next.disabled = x >= max - 2;
+    rbar.style.transform = `scaleX(${Math.min(1, (x + rail.clientWidth) / rail.scrollWidth)})`;
+    rcount.textContent = String(Math.min(N, Math.round(x / step()) + vis)).padStart(2, '0') + ' / ' + String(N).padStart(2, '0');
+  };
+  const go = d => rail.scrollBy({ left: d * step() * Math.max(1, Math.floor(rail.clientWidth / step())), behavior: reduce ? 'auto' : 'smooth' });
+  prev.addEventListener('click', () => go(-1)); next.addEventListener('click', () => go(1));
+  rail.addEventListener('scroll', sync, { passive: true }); addEventListener('resize', sync); sync();
+  rail.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); rail.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * step(), behavior: reduce ? 'auto' : 'smooth' }); } });
+  /* mouse drag with a little momentum; touch and trackpads already scroll natively */
+  let down = false, moved = 0, sx = 0, sl = 0, lx = 0, lt = 0, v = 0;
+  rail.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; down = true; moved = 0; sx = lx = e.clientX; sl = rail.scrollLeft; lt = performance.now(); v = 0; });
+  addEventListener('pointermove', e => {
+    if (!down) return;
+    const dx = e.clientX - sx; moved = Math.max(moved, Math.abs(dx));
+    if (moved > 4) { rail.classList.add('drag'); rail.scrollLeft = sl - dx; }
+    const t = performance.now(); v = (e.clientX - lx) / Math.max(1, t - lt); lx = e.clientX; lt = t;
+  });
+  addEventListener('pointerup', () => {
+    if (!down) return; down = false;
+    if (moved > 4) {
+      const target = rail.scrollLeft - v * (reduce ? 0 : 260);
+      rail.classList.remove('drag');
+      rail.scrollTo({ left: Math.round(target / step()) * step(), behavior: reduce ? 'auto' : 'smooth' });
+    }
+  });
+  rail.addEventListener('click', e => { if (moved > 4) { e.preventDefault(); e.stopPropagation(); } }, true);
+}
 
 const caps = [
   ['android', 'Android', 'Kotlin and Java apps'],
@@ -983,22 +1031,16 @@ if (G) {
   G.registerPlugin(ScrollTrigger);
   const mm = G.matchMedia();
   bgVis = true;
-  mm.add({ motion: '(prefers-reduced-motion: no-preference)', wide: '(min-width: 1001px)', fine: '(hover: hover) and (pointer: fine)' }, ctx => {
-    const { motion, wide, fine: fp } = ctx.conditions;
+  mm.add({ motion: '(prefers-reduced-motion: no-preference)', fine: '(hover: hover) and (pointer: fine)' }, ctx => {
+    const { motion, fine: fp } = ctx.conditions;
     if (!motion) return;
     G.to('#prog', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: document.body, start: 'top top', end: 'bottom bottom', scrub: .3 } });
     G.to('#statement .wd', { opacity: 1, stagger: .05, ease: 'none', scrollTrigger: { trigger: '#statement', start: 'top 80%', end: 'bottom 45%', scrub: .5 } });
-    document.querySelectorAll('h2.split').forEach(h => G.from(h.querySelectorAll('.w'), { yPercent: 70, rotate: 4, opacity: 0, duration: 1, stagger: .05, ease: 'expo.out', scrollTrigger: { trigger: h, start: 'top 88%', once: true } }));
-    G.set('.rv', { opacity: 0, y: 24 });
+    document.querySelectorAll('h2.split').forEach(h => G.from(h.querySelectorAll('.w'), { yPercent: 70, rotate: 4, opacity: 0, duration: 1, stagger: .05, ease: 'expo.out', scrollTrigger: { trigger: h, start: 'top 95%', once: true } }));
+    G.set('.rv', { opacity: 0, y: 18 });
     document.addEventListener('focusin', e => { const r = e.target.closest('.rv'); if (r && +getComputedStyle(r).opacity < 1) G.to(r, { opacity: 1, y: 0, duration: .3, overwrite: true }); });
-    ScrollTrigger.batch('.rv', { start: 'top 92%', once: true, onEnter: els => G.to(els, { opacity: 1, y: 0, duration: .8, stagger: .08, ease: 'power3.out', overwrite: true }) });
+    ScrollTrigger.batch('.rv', { start: 'top bottom', interval: .05, once: true, onEnter: els => G.to(els, { opacity: 1, y: 0, duration: .55, stagger: .05, ease: 'power3.out', overwrite: true }) });
     G.from('.bar', { scaleX: 0, ease: 'none', stagger: .2, scrollTrigger: { trigger: '#tl', start: 'top 90%', end: 'top 50%', scrub: .6 } });
-    if (wide) {
-      const rail = document.getElementById('rail');
-      const dist = () => Math.max(0, rail.scrollWidth - rail.parentElement.clientWidth);
-      G.to(rail, { x: () => -dist(), ease: 'none', scrollTrigger: { trigger: '#work', start: 'top top', end: () => '+=' + dist(), pin: true, scrub: .8, invalidateOnRefresh: true } });
-      G.from('.fc', { y: 60, autoAlpha: 0, duration: .9, stagger: .08, ease: 'power3.out', scrollTrigger: { trigger: '#work', start: 'top 70%', once: true } });
-    }
     G.to('.hero-in', { y: 140, autoAlpha: .25, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
     document.querySelectorAll('#thread path').forEach((pth, i) => { const L = pth.getTotalLength(); G.fromTo(pth, { strokeDasharray: L, strokeDashoffset: L }, { strokeDashoffset: 0, ease: 'none', scrollTrigger: { trigger: '#about-work', start: 'top 85%', end: 'bottom 30%', scrub: .8 + i * .4 } }); });
     G.to('.badge', { rotate: 200, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
